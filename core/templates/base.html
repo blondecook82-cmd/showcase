@@ -1,0 +1,151 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style type="text/tailwindcss">
+      :root {
+        --bg-color: #1a6204;
+        --bg-yellow: #b4a503;
+      }
+
+      body {
+        font-family: "Open Sans", sans-serif;
+        @apply antialiased text-gray-900 bg-gray-50;
+      }
+
+      .project-card img {
+        transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+      }
+
+      .project-card:hover img {
+        transform: scale(1.05);
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+    </style>
+
+    <title>{% block title %} Home | showcase {% endblock %}</title>
+  </head>
+
+  <body class="flex flex-col min-h-screen">
+    <div id="root" class="flex flex-col flex-1">
+      <!-- HEADER -->
+      <header class="sticky top-0 z-50 bg-white py-4">
+        <nav class="container mx-auto flex items-center justify-between px-6">
+          <a
+            style="font-family: &quot;Lexend&quot;, sans-serif"
+            href="{% url 'index' %}"
+            class="flex items-center gap-2"
+          >
+            <span
+              class="font-black text-2xl tracking-tighter text-[var(--bg-color)] uppercase"
+            >
+              Showcase.
+            </span>
+          </a>
+
+          <div
+            class="hidden md:flex items-center space-x-8 text-sm font-bold tracking-tight text-gray-500"
+          >
+            <a
+              href="{% url 'all_profiles' %}"
+              class="hover:text-black transition"
+            >
+              Talents
+            </a>
+
+            <a
+              href="{% url 'all_projects' %}"
+              class="hover:text-black transition"
+            >
+              Projets
+            </a>
+
+            {% if user.is_authenticated %}
+            <div class="relative group">
+              <!-- Username -->
+              <span
+                class="flex items-center gap-1 cursor-pointer hover:text-black transition"
+              >
+                @{{ user.username }}
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+              </span>
+
+              <!-- Dropdown -->
+              <div
+                class="absolute right-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg opacity-0 invisible group-hover:visible group-hover:opacity-100 transition-all duration-200"
+              >
+                <a
+                  href="{% url 'my_account' %}"
+                  class="block px-4 py-2 text-sm hover:bg-gray-100"
+                >
+                  Mon compte
+                </a>
+
+                <form action="{% url 'logout' %}" method="post">
+                  {% csrf_token %}
+                  <button
+                    class="block px-4 py-2 text-sm hover:bg-gray-100 text-red-500"
+                    type="submit"
+                  >
+                    LOGOUT
+                  </button>
+                </form>
+              </div>
+            </div>
+            {% else %}
+            <a href="{% url 'login' %}" class="hover:text-black transition">
+              Connexion
+            </a>
+
+            <a
+              href="{% url 'register' %}"
+              class="bg-black text-white px-6 py-2 rounded-full hover:bg-[var(--bg-color)] transition"
+            >
+              S'inscrire
+            </a>
+            {% endif %}
+          </div>
+        </nav>
+      </header>
+
+      <!-- MAIN -->
+      <main class="flex-1 container mx-auto px-6 py-12">
+        {% block content %}{% endblock %} {% block main %}{% endblock %}
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="bg-white border-t border-gray-200">
+        <div
+          class="container mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between text-sm text-gray-500"
+        >
+          <p class="font-medium text-gray-700">Showcase.</p>
+
+          <p class="text-center md:text-left">Show your app, don't tell.</p>
+
+          <p>© 2026 • Built with Django</p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      lucide.createIcons();
+    </script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

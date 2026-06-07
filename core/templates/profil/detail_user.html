@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Portfolio de {{ profile.first_name }} | ShowcaseDev{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen pb-12">
+    <div class="h-48 bg-gradient-to-r from-[#1a6204] to-[#0d3102]"></div>
+
+    <div class="container mx-auto px-4 -mt-20">
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <div class="lg:w-1/3">
+                <div class="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
+                    <div class="text-center mb-6">
+                        <div class="w-32 h-32 bg-gray-200 rounded-full mx-auto mb-4 border-4 border-white shadow-sm flex items-center justify-center">
+                            <i data-lucide="user" class="w-16 h-16 text-gray-400"></i>
+                        </div>
+                        <h1 class="text-2xl font-bold text-gray-800">{{ profile.get_full_name|default:profile.username }}</h1>
+                        <p class="text-[#1a6204] font-medium flex items-center justify-center gap-1">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i> {{ profile.location }}
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-gray-700 border-b pb-2">À propos</h3>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            {{ profile.bio|default:"Ce développeur n'a pas encore rédigé sa bio." }}
+                        </p>
+
+                        <div class="flex flex-col gap-3 pt-4">
+                            {% if profile.github %}
+                            <a href="{{ profile.github }}" target="_blank" class="flex items-center gap-3 p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition">
+                                <i data-lucide="github" class="w-5 h-5 text-gray-800"></i>
+                                <span class="text-sm font-medium">GitHub</span>
+                            </a>
+                            {% endif %}
+                            
+                            {% if profile.linkedin %}
+                            <a href="{{ profile.linkedin }}" target="_blank" class="flex items-center gap-3 p-3 rounded-lg border border-gray-100 hover:bg-gray-50 transition">
+                                <i data-lucide="linkedin" class="w-5 h-5 text-blue-600"></i>
+                                <span class="text-sm font-medium">LinkedIn</span>
+                            </a>
+                            {% endif %}
+
+                            {% if profile.cv %}
+                            <a href="{{ profile.cv.url }}" download class="flex items-center justify-center gap-2 w-full bg-[#b4a503] text-white py-3 rounded-xl font-bold hover:shadow-lg transition">
+                                <i data-lucide="download" class="w-5 h-5"></i> Télécharger le CV
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:w-2/3">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="layers" class="text-[#1a6204]"></i> Projets Réalisés
+                    </h2>
+                    <span class="bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm font-bold">
+                        {{ profile.projects.count }}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {% for projet in profile.projects.all %}
+                        {% if projet.p_state == 'PROD' %}
+                        <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 group">
+                            <div class="h-40 overflow-hidden relative">
+                                {% if projet.cover %}
+                                    <img src="{{ projet.cover.url }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                {% endif %}
+                                <div class="absolute top-2 right-2">
+                                    <span class="bg-white/90 backdrop-blur px-2 py-1 rounded text-[10px] font-bold uppercase text-[#1a6204]">
+                                        {{ projet.type_p.name }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-gray-800 mb-1">{{ projet.name }}</h3>
+                                <p class="text-gray-500 text-xs line-clamp-2 mb-4">{{ projet.summary }}</p>
+                                <a href="{{ projet.get_absolute_url }}" class="text-[#1a6204] text-sm font-bold flex items-center gap-1 hover:gap-2 transition-all">
+                                    Détails du projet <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% empty %}
+                        <div class="col-span-full bg-white p-12 rounded-xl text-center border-2 border-dashed border-gray-200">
+                            <i data-lucide="folder-open" class="w-12 h-12 text-gray-300 mx-auto mb-4"></i>
+                            <p class="text-gray-500">Aucun projet public pour le moment.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Initialisation des icônes Lucide
+    lucide.createIcons();
+</script>
+{% endblock %}
+{% endblock %}

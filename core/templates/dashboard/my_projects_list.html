@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Dashboard | ShowcaseDev{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-8">
+    <div class="container mx-auto px-4">
+        
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Mon Espace Projets</h1>
+                <p class="text-gray-500">Gérez vos réalisations et suivez leur validation.</p>
+            </div>
+            <a href="{% url 'project_add' %}" class="bg-[#1a6204] text-white px-6 py-3 rounded-lg font-bold shadow-lg hover:bg-green-800 transition transform hover:-translate-y-1">
+                 Ajouter un nouveau projet
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-[#1a6204]">
+                <p class="text-sm text-gray-500 uppercase font-bold tracking-wider">Total Projets</p>
+                <h2 class="text-4xl font-black text-[#1a6204]">{{ projets.count }}</h2>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-[#b4a503]">
+                <p class="text-sm text-gray-500 uppercase font-bold tracking-wider">En attente de validation</p>
+                <h2 class="text-4xl font-black text-[#b4a503]">{{ pending_count }}</h2>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-gray-400">
+                <p class="text-sm text-gray-500 uppercase font-bold tracking-wider">Brouillons</p>
+                <h2 class="text-4xl font-black text-gray-600">{{ draft_count }}</h2>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="font-bold text-gray-700">Mes Réalisations</h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-gray-600 text-sm uppercase">
+                        <tr>
+                            <th class="px-6 py-4">Projet</th>
+                            <th class="px-6 py-4">Type</th>
+                            <th class="px-6 py-4">Statut</th>
+                            <th class="px-6 py-4">Date de création</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for projet in projets %}
+                        <tr class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    {% if projet.cover %}
+                                    <img src="{{ projet.cover.url }}" class="w-10 h-10 rounded object-cover">
+                                    {% endif %}
+                                    <span class="font-bold text-gray-800">{{ projet.name }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-xs px-2 py-1 bg-gray-100 rounded">{{ projet.type_p.name }}</span>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if projet.p_state == 'PROD' %}
+                                    <span class="px-3 py-1 text-xs font-bold rounded-full bg-green-100 text-green-700 border border-green-200">Live</span>
+                                {% elif projet.p_state == 'PEND' %}
+                                    <span class="px-3 py-1 text-xs font-bold rounded-full bg-yellow-100 text-yellow-700 border border-yellow-200">En attente</span>
+                                {% else %}
+                                    <span class="px-3 py-1 text-xs font-bold rounded-full bg-gray-100 text-gray-700 border border-gray-200">Brouillon</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-500">
+                                {{ projet.created_at|date:"d/m/Y" }}
+                            </td>
+                            <td class="px-6 py-4 text-right space-x-2">
+                                <a href="{% url 'my_project_detail' projet.slug %}" class="text-blue-500 hover:text-blue-700"><i class="fas fa-eye"></i></a>
+                                <a href="{% url 'my_project_update' projet.slug %}" class="text-gray-500 hover:text-[#b4a503] transition"><i class="fas fa-edit"></i></a>
+                                <a href="{% url 'my_project_delete' projet.slug %}" class="text-red-400 hover:text-red-600"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center text-gray-400">
+                                Vous n'avez pas encore de projet. 
+                                <a href="{% url 'my_project_create' %}" class="text-[#1a6204] font-bold underline">Commencez ici</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        {% if is_paginated %}
+        <div class="mt-6 flex justify-center gap-2">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-white border rounded hover:bg-gray-50">Précédent</a>
+            {% endif %}
+            <span class="px-4 py-2 bg-[#1a6204] text-white rounded">{{ page_obj.number }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white border rounded hover:bg-gray-50">Suivant</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

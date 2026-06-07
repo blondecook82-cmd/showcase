@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails : {{ my_project.name }} | ShowcaseDev{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-10">
+    <div class="container mx-auto px-4 max-w-5xl">
+        
+        <div class="flex justify-between items-center mb-8">
+            <a href="{% url 'my_projects' %}" class="flex items-center gap-2 text-gray-500 hover:text-[#1a6204] transition font-medium">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i> Retour à mes projets
+            </a>
+            <div class="flex gap-3">
+                <a href="{% url 'my_project_update' my_project.slug %}" class="bg-white border border-gray-200 text-gray-700 px-5 py-2 rounded-xl font-bold hover:bg-gray-50 transition flex items-center gap-2">
+                    <i data-lucide="edit-2" class="w-4 h-4"></i> Modifier
+                </a>
+                <a href="{% url 'my_project_delete' my_project.slug %}" class="bg-red-50 text-red-600 px-5 py-2 rounded-xl font-bold hover:bg-red-600 hover:text-white transition flex items-center gap-2">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i> Supprimer
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="p-3 rounded-2xl {% if my_project.p_state == 'PROD' %}bg-green-100 text-green-600{% elif my_project.p_state == 'PEND' %}bg-yellow-100 text-yellow-600{% else %}bg-gray-100 text-gray-600{% endif %}">
+                            <i data-lucide="{% if my_project.p_state == 'PROD' %}check-circle{% else %}clock{% endif %}" class="w-8 h-8"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Statut du projet</p>
+                            <h2 class="text-xl font-black">{{ my_project.get_p_state_display }}</h2>
+                        </div>
+                    </div>
+                    {% if my_project.p_state == 'PROD' %}
+                    <a href="{{ my_project.get_absolute_url }}" class="text-[#1a6204] font-bold flex items-center gap-1 hover:underline">
+                        Voir la page publique <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-50 flex justify-between items-center">
+                        <h3 class="font-bold text-gray-800">Aperçu du rendu</h3>
+                        <span class="text-xs text-gray-400 italic">Ceci est la vidéo que les recruteurs verront</span>
+                    </div>
+                    <div class="p-2">
+                        {% if my_project.demo %}
+                            <video controls class="w-full rounded-2xl aspect-video bg-black">
+                                <source src="{{ my_project.demo.url }}" type="video/mp4">
+                            </video>
+                        {% else %}
+                            <div class="aspect-video bg-gray-100 flex items-center justify-center rounded-2xl border-2 border-dashed border-gray-200">
+                                <p class="text-gray-400">Aucune vidéo de démonstration</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-[#1a6204] rounded-3xl p-8 text-white shadow-xl shadow-green-900/20">
+                    <h4 class="text-green-200 text-xs font-bold uppercase mb-6 tracking-widest">Performances</h4>
+                    <div class="space-y-6">
+                        <div>
+                            <p class="text-3xl font-black">{{ my_project.stars.count|default:"0" }}</p>
+                            <p class="text-xs text-green-200 opacity-80">Recommandations (Stars)</p>
+                        </div>
+                        <div class="pt-6 border-t border-white/10">
+                            <p class="text-3xl font-black">--</p>
+                            <p class="text-xs text-green-200 opacity-80">Vues (Bientôt disponible)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                    <h4 class="font-bold text-gray-800 mb-4 text-sm">Infos techniques</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-center gap-3 text-sm">
+                            <i data-lucide="layers" class="w-4 h-4 text-[#b4a503]"></i>
+                            <span class="text-gray-500">Stack :</span>
+                            <span class="font-semibold">{{ my_project.technology.count }} technos</span>
+                        </li>
+                        <li class="flex items-center gap-3 text-sm">
+                            <i data-lucide="calendar" class="w-4 h-4 text-[#b4a503]"></i>
+                            <span class="text-gray-500">Ajouté le :</span>
+                            <span class="font-semibold">{{ my_project.created_at|date:"d M Y" }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>lucide.createIcons();</script>
+{% endblock %}

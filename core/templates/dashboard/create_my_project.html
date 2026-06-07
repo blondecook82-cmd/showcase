@@ -1,0 +1,139 @@
+{% extends 'base.html' %} 
+{% block title %}Publier un Projet | ShowcaseDev{% endblock %} 
+
+{% block content %}
+<div class="bg-white min-h-screen py-10">
+  <div class="container mx-auto px-4 max-w-3xl">
+    <div class="mb-8">
+      <h1 class="text-3xl font-black text-gray-900">Nouveau Projet</h1>
+      <p class="text-gray-500 italic">
+        Partagez votre travail avec la communauté (Limite : 5 projets).
+      </p>
+    </div>
+
+    {# Pas d'action pour poster sur l'URL courante, c'est plus fiable #}
+    <form
+      method="post"
+      enctype="multipart/form-data"
+      class="space-y-8 bg-gray-50 p-8 rounded-3xl border border-gray-100"
+    >
+      {% csrf_token %}
+
+      {% if form.errors %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-6">
+            <p class="font-bold">Oups ! Le formulaire est invalide :</p>
+            <ul class="list-disc list-inside text-sm">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>{{ field.label }} : {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+      {% endif %}
+
+      {# 1. INFORMATIONS DE BASE #}
+      <div class="space-y-4">
+        <h3 class="font-bold text-[#1a6204] flex items-center gap-2">
+          <i data-lucide="tag" class="w-4 h-4"></i> Informations de base
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-sm font-bold text-gray-700">Nom du projet *</label>
+            {{ form.name }}
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm font-bold text-gray-700">Type de projet *</label>
+            {{ form.type_p }}
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-sm font-bold text-gray-700">Date de début</label>
+            {{ form.start_date }}
+          </div>
+          <div class="space-y-1">
+            <label class="text-sm font-bold text-gray-700">Date de fin</label>
+            {{ form.end_date }}
+            <p class="text-[10px] text-gray-400">Laisser vide si en cours</p>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-sm font-bold text-gray-700">Résumé court *</label>
+          {{ form.summary }}
+        </div>
+      </div>
+
+      {# 2. TECHNOLOGIES & DESCRIPTION #}
+      <div class="space-y-4 pt-4 border-t border-gray-200">
+        <h3 class="font-bold text-[#1a6204] flex items-center gap-2">
+            <i data-lucide="code" class="w-4 h-4"></i> Stack & Détails
+        </h3>
+        <div class="space-y-1">
+            <label class="text-sm font-bold text-gray-700">Technologies *</label>
+            {{ form.technology }}
+            <p class="text-[10px] text-gray-400">Maintenez CTRL pour en choisir plusieurs</p>
+        </div>
+        <div class="space-y-1">
+            <label class="text-sm font-bold text-gray-700">Description complète *</label>
+            {{ form.content }}
+        </div>
+      </div>
+
+      {# 3. MÉDIAS #}
+      <div class="space-y-4 pt-4 border-t border-gray-200">
+        <h3 class="font-bold text-[#1a6204] flex items-center gap-2">
+          <i data-lucide="video" class="w-4 h-4"></i> Médias & Démo
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-4 bg-white rounded-xl border-2 border-dashed border-gray-200">
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Image de couverture</label>
+            {{ form.cover }}
+          </div>
+          <div class="p-4 bg-white rounded-xl border-2 border-dashed border-gray-200">
+            <label class="block text-xs font-bold text-gray-400 uppercase mb-2">Vidéo de démo</label>
+            {{ form.demo }}
+          </div>
+        </div>
+      </div>
+
+      {# 4. LIENS #}
+      <div class="space-y-4 pt-4 border-t border-gray-200">
+        <h3 class="font-bold text-[#1a6204] flex items-center gap-2">
+          <i data-lucide="link" class="w-4 h-4"></i> Liens externes
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-gray-400 uppercase">URL Production</label>
+            {{ form.prod_url }}
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-gray-400 uppercase">Dépôt GitHub</label>
+            {{ form.github_url }}
+          </div>
+        </div>
+      </div>
+
+      {# ACTIONS #}
+      <div class="pt-6 border-t flex justify-between items-center">
+        <a href="{% url 'my_projects' %}" class="text-gray-500 font-semibold hover:underline">Annuler</a>
+        <button
+          type="submit"
+          class="bg-[#b4a503] text-white px-10 py-4 rounded-2xl font-black shadow-xl hover:scale-105 transition"
+        >
+          Publier mon projet
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+</script>
+{% endblock %}

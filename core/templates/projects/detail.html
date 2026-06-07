@@ -1,0 +1,324 @@
+{% extends 'base.html' %} {% block title %}{{ projet.name }} | ShowcaseDev
+{% endblock %} {% block content %}
+<div class="bg-gray-50 min-h-screen py-10">
+  <div class="container mx-auto px-4">
+    <nav class="mb-6">
+      <a
+        href="{% url 'all_projects' %}"
+        class="text-gray-500 hover:text-[#1a6204] flex items-center gap-2 text-sm font-medium transition"
+      >
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour aux projets
+      </a>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 space-y-6">
+        <div
+          class="bg-black rounded-2xl overflow-hidden shadow-2xl ring-1 ring-gray-200"
+        >
+          {% if projet.demo %}
+          <video
+            controls
+            class="w-full aspect-video"
+            poster="{% if projet.cover %}{{ projet.cover.url }}{% endif %}"
+            controlsList="nodownload"
+          >
+            <source src="{{ projet.demo.url }}" type="video/mp4" />
+            Votre navigateur ne supporte pas la lecture de vidéos.
+          </video>
+          {% elif projet.cover %}
+          <img
+            src="{{ projet.cover.url }}"
+            alt="{{ projet.name }}"
+            class="w-full h-auto object-cover"
+          />
+          {% else %}
+          <div
+            class="aspect-video flex items-center justify-center bg-gray-100 text-gray-400"
+          >
+            <i data-lucide="image-off" class="w-16 h-16"></i>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+          <div class="flex justify-between items-start mb-6">
+            <h1 class="text-4xl font-black text-gray-900 leading-tight">
+              {{ projet.name }}
+            </h1>
+            <span
+              class="bg-[#1a6204]/10 text-[#1a6204] px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest"
+            >
+              {{ projet.type_p.name }}
+            </span>
+          </div>
+
+          <div class="prose max-w-none text-gray-700 leading-relaxed mb-10">
+            <h3
+              class="text-xl font-bold mb-4 text-gray-800 flex items-center gap-2"
+            >
+              <i data-lucide="info" class="text-[#b4a503]"></i> Description du
+              projet
+            </h3>
+            {{ projet.content|linebreaks }}
+          </div>
+
+          <div class="border-t border-gray-100 pt-10">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h3 class="text-xl font-black text-gray-900">
+                  Évaluer ce projet
+                </h3>
+                <p class="text-sm text-gray-500">
+                  Note actuelle :
+                  <span id="avg-display" class="font-bold text-[#b4a503]"
+                    >{{ projet.annotated_avg|floatformat:1|default:0 }}/5</span
+                  >
+                  ({{ projet.annotated_count }} avis)
+                </p>
+              </div>
+            </div>
+
+            <div
+              id="review-feedback"
+              class="mb-4 text-sm font-bold text-[#b4a503] hidden animate-pulse"
+            ></div>
+
+            {% if user.is_authenticated %} {% if user != projet.author %}
+            <!-- Formulaire pour les autres utilisateurs -->
+            <form
+              id="review-form"
+              data-url="{% url 'add_review' projet.slug %}"
+              class="space-y-4"
+            >
+              {% csrf_token %}
+              <div class="flex gap-3" id="star-rating">
+                {% for i in "12345" %}
+                <button
+                  type="button"
+                  data-value="{{ i }}"
+                  class="star-btn text-gray-200 hover:scale-110 transition-all"
+                >
+                  <i data-lucide="star" class="w-10 h-10 fill-current"></i>
+                </button>
+                {% endfor %}
+              </div>
+
+              <input type="hidden" name="rating" id="id_rating" value="0" />
+              <textarea
+                name="comment"
+                id="id_comment"
+                rows="3"
+                class="w-full p-5 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-[#1a6204] transition-all outline-none text-gray-800 font-medium"
+                placeholder="Un conseil technique ou un encouragement ?"
+              ></textarea>
+
+              <button
+                type="submit"
+                class="bg-black text-white px-8 py-4 rounded-xl font-black hover:bg-[#1a6204] transition-all shadow-lg"
+              >
+                Publier mon avis
+              </button>
+            </form>
+            {% else %}
+            <!-- Auteur voit seulement la note moyenne et le nombre d'avis -->
+            <div
+              class="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-center"
+            >
+              <p class="font-bold text-gray-800">
+                Note moyenne :
+                <span class="text-[#b4a503]"
+                  >{{ projet.annotated_avg|floatformat:1|default:0 }}/5</span
+                >
+                ({{ projet.annotated_count }} avis)
+              </p>
+            </div>
+            {% endif %} {% else %}
+            <!-- Utilisateur non connecté -->
+            <div
+              class="p-6 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 text-center"
+            >
+              <p class="text-sm text-gray-600 italic mb-3">
+                Connectez-vous pour évaluer ce projet.
+              </p>
+              <a
+                href="{% url 'login' %}"
+                class="text-[#1a6204] font-bold text-sm underline"
+                >Connexion</a
+              >
+            </div>
+            {% endif %}
+
+            <div id="reviews-list" class="mt-12 space-y-6">
+              <h4
+                class="text-lg font-black text-gray-900 flex items-center gap-2"
+              >
+                <i
+                  data-lucide="message-square"
+                  class="w-5 h-5 text-[#b4a503]"
+                ></i>
+                Derniers avis ({{ projet.total_reviews }})
+              </h4>
+
+              {% for review in projet.reviews.all|dictsortreversed:"created_at" %}
+              <div
+                class="p-6 bg-gray-50 rounded-2xl border border-transparent hover:border-gray-200 transition-all group"
+              >
+                <div class="flex justify-between items-start mb-3">
+                  <div class="flex items-center gap-3">
+                    <div
+                      class="w-10 h-10 bg-black rounded-full flex items-center justify-center text-white text-xs font-bold"
+                    >
+                      {{ review.author.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                      <h5
+                        class="text-sm font-bold text-gray-900 flex items-center gap-2"
+                      >
+                        @{{ review.author.username }} {% if review.author == projet.author %}
+                        <span
+                          class="text-[10px] bg-[#1a6204] text-white px-2 py-0.5 rounded-full uppercase tracking-tighter"
+                          >Auteur</span
+                        >
+                        {% endif %}
+                      </h5>
+                      <p
+                        class="text-[10px] text-gray-400 font-medium uppercase tracking-widest"
+                      >
+                        {{ review.created_at|date:"d M Y" }}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="flex gap-0.5 text-[#b4a503]">
+                    {% for i in "12345" %}
+                    <i
+                      data-lucide="star"
+                      class="w-3 h-3 {% if forloop.counter <= review.rating %}fill-current{% else %}text-gray-200{% endif %}"
+                    ></i>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% if review.comment %}
+                <p class="text-sm text-gray-700 leading-relaxed">
+                  {{ review.comment|linebreaksbr }}
+                </p>
+                {% endif %}
+              </div>
+              {% empty %}
+              <p
+                class="text-gray-400 text-sm italic font-light text-center py-6"
+              >
+                Aucun avis pour le moment.
+              </p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <div class="flex flex-col gap-3">
+            <span> URL production :</span> {% if projet.prod_url %}<a
+              href="{{ projet.prod_url }}"
+              target="_blank"
+              class="underline text-[#b4a503]"
+            >
+              {{ projet.prod_url}} </a
+            >{% endif %} <span> URL github :</span> {% if projet.github_url %}<a
+              href="{{ projet.github_url }}"
+              target="_blank"
+              class="underline text-[#b4a503]"
+            >
+              {{ projet.github_url}} </a
+            >{% endif %}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          <h4
+            class="font-bold text-gray-800 mb-4 flex items-center gap-2 uppercase text-xs tracking-wider"
+          >
+            <i data-lucide="cpu" class="w-4 h-4 text-[#b4a503]"></i>
+            Technologies
+          </h4>
+          <div class="flex flex-wrap gap-2">
+            {% for tech in projet.technology.all %}
+            <span
+              class="px-3 py-1 bg-gray-100 text-gray-700 rounded-md text-sm font-medium border border-gray-200"
+              >{{ tech.name }}</span
+            >
+            {% endfor %}
+          </div>
+        </div>
+
+        <div
+          class="bg-gradient-to-br from-white to-gray-50 rounded-2xl p-6 shadow-sm border border-gray-100"
+        >
+          <p
+            class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-4"
+          >
+            Réalisé par
+          </p>
+          <div class="flex items-center gap-4">
+            <div
+              class="w-12 h-12 bg-[#b4a503] rounded-full flex items-center justify-center text-white font-bold"
+            >
+              {{ projet.author.username|slice:":1"|upper }}
+            </div>
+            <div>
+              <h5 class="font-bold text-gray-900">
+                @{{ projet.author.username }}
+              </h5>
+              <a
+                href="{% url 'profile_detail' projet.author.username %}"
+                class="text-xs text-[#1a6204] font-bold hover:underline"
+                >Voir son portfolio →</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+  lucide.createIcons();
+
+  const stars = document.querySelectorAll(".star-btn");
+  const ratingInput = document.querySelector("#id_rating");
+  const reviewForm = document.querySelector("#review-form");
+
+  stars.forEach((star) => {
+    star.addEventListener("click", () => {
+      const val = star.dataset.value;
+      ratingInput.value = val;
+      stars.forEach((s) => {
+        s.classList.toggle("text-[#b4a503]", s.dataset.value <= val);
+        s.classList.toggle("text-gray-200", s.dataset.value > val);
+      });
+    });
+  });
+
+  if (reviewForm) {
+    reviewForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(reviewForm);
+      const response = await fetch(reviewForm.dataset.url, {
+        method: "POST",
+        body: formData,
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+      });
+      const data = await response.json();
+      if (data.status === "success") {
+        const feedback = document.querySelector("#review-feedback");
+        feedback.innerText = data.message;
+        feedback.classList.remove("hidden");
+        setTimeout(() => location.reload(), 1500); // Recharge pour voir l'avis
+      }
+    });
+  }
+</script>
+{% endblock %} {% endblock %}

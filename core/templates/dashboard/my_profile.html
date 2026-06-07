@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Mon Dashboard | ShowcaseDev{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-10">
+    <div class="container mx-auto px-4 max-w-5xl">
+        
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+            <div class="h-32 bg-gradient-to-r from-[#1a6204] to-[#b4a503]"></div>
+            <div class="px-8 pb-8">
+                <div class="relative flex justify-between items-end -mt-12 mb-6">
+                    <div class="w-32 h-32 bg-white rounded-2xl shadow-md p-1">
+                        <div class="w-full h-full bg-gray-100 rounded-xl flex items-center justify-center">
+                            <i data-lucide="user" class="w-16 h-16 text-gray-300"></i>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="{% url 'my_profile_edit' %}" class="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-5 py-2.5 rounded-xl font-bold hover:bg-gray-50 transition">
+                            <i data-lucide="settings" class="w-4 h-4"></i> Paramètres
+                        </a>
+                        <a href="{% url 'project_add' %}" class="flex items-center gap-2 bg-[#1a6204] text-white px-5 py-2.5 rounded-xl font-bold hover:bg-green-800 transition shadow-lg shadow-green-900/20">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Nouveau Projet
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="md:col-span-2 space-y-4">
+                        <h1 class="text-3xl font-black text-gray-900">{{ my_profile.get_full_name|default:my_profile.username }}</h1>
+                        <p class="text-gray-600 leading-relaxed">{{ my_profile.bio|default:"Aucune bio renseignée." }}</p>
+                        
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <span class="flex items-center gap-2 text-sm text-gray-500">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-[#b4a503]"></i> {{ my_profile.location|default:"Abidjan, CI" }}
+                            </span>
+                            <span class="flex items-center gap-2 text-sm text-gray-500">
+                                <i data-lucide="mail" class="w-4 h-4 text-[#b4a503]"></i> {{ my_profile.email }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-2xl p-6 space-y-4 border border-gray-100">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400">Statistiques d'impact</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-2xl font-black text-gray-900">{{ my_profile.projects.count|default:"N/A" }}</p>
+                                <p class="text-[10px] text-gray-500 uppercase">Projets</p>
+                            </div>
+                            <div>
+                                <p class="text-2xl font-black text-[#b4a503]">{{ total_likes|default:"0" }}</p>
+                                <p class="text-[10px] text-gray-500 uppercase">Avis reçus</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-10">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-black text-gray-900 flex items-center gap-3">
+                    <i data-lucide="layout-grid" class="text-[#1a6204]"></i> Mes Publications
+                </h2>
+                <div class="flex bg-white border border-gray-200 p-1 rounded-lg">
+                    <button class="px-4 py-1.5 rounded-md text-xs font-bold bg-gray-900 text-white">Tous</button>
+                    <button class="px-4 py-1.5 rounded-md text-xs font-bold text-gray-500 hover:text-gray-900">Live</button>
+                    <button class="px-4 py-1.5 rounded-md text-xs font-bold text-gray-500 hover:text-gray-900">Brouillons</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for projet in my_profile.projects.all %}
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden group hover:shadow-xl transition-all duration-300">
+                    <div class="relative aspect-video bg-gray-200">
+                        {% if projet.cover %}
+                        <img src="{{ projet.cover.url }}" class="w-full h-full object-cover">
+                        {% endif %}
+                        <div class="absolute top-3 right-3">
+                            <span class="{% if projet.p_state == 'PROD' %}bg-green-500{% else %}bg-yellow-500{% endif %} text-white text-[10px] font-bold px-2 py-1 rounded shadow-lg uppercase">
+                                {{ projet.get_p_state_display }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold text-gray-900 mb-1 group-hover:text-[#1a6204] transition">{{ projet.name }}</h3>
+                        <p class="text-xs text-gray-500 line-clamp-2 mb-4">{{ projet.summary }}</p>
+                        
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-50">
+                            <a href="{% url 'my_project_detail' projet.slug %}" class="text-xs font-bold text-gray-400 hover:text-black flex items-center gap-1">
+                                <i data-lucide="eye" class="w-3 h-3"></i> Voir
+                            </a>
+                            <div class="flex gap-2">
+                                <a href="{% url 'my_project_update' projet.slug %}" class="p-2 bg-gray-50 text-gray-600 rounded-lg hover:bg-blue-50 hover:text-blue-600 transition">
+                                    <i data-lucide="edit-2" class="w-4 h-4"></i>
+                                </a>
+                                <a href="{% url 'my_project_delete' projet.slug %}" class="p-2 bg-gray-50 text-gray-600 rounded-lg hover:bg-red-50 hover:text-red-600 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-full py-20 bg-white rounded-3xl border-2 border-dashed border-gray-100 text-center">
+                    <i data-lucide="folder-plus" class="w-12 h-12 text-gray-200 mx-auto mb-4"></i>
+                    <p class="text-gray-400 font-medium">Vous n'avez pas encore publié de projet.</p>
+                    <a href="{% url 'project_add' %}" class="text-[#1a6204] font-bold text-sm underline mt-2 inline-block">Commencez ici</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-20 border-t border-gray-200 pt-10 opacity-60 hover:opacity-100 transition-opacity">
+            <div class="flex justify-between items-center bg-white p-6 rounded-2xl border border-red-50">
+                <div>
+                    <h4 class="text-red-800 font-bold text-sm">Gestion du compte</h4>
+                    <p class="text-gray-500 text-xs">Une fois votre compte supprimé, toutes vos données seront effacées.</p>
+                </div>
+                <a href="{% url 'my_profile_delete' %}" class="text-red-500 hover:text-red-700 text-xs font-bold uppercase tracking-widest">
+                    Supprimer le compte
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>lucide.createIcons();</script>
+{% endblock %}

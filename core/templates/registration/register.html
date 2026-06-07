@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}Créer un compte | ShowcaseDev{% endblock %}
+
+{% block content %}
+<div class="min-h-[90vh] flex items-center justify-center bg-gray-50 py-12 px-4">
+    <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-none shadow-xl border border-gray-100">
+        
+        <div class="text-center">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-none bg-[#b4a503]/10 mb-6">
+                <i data-lucide="user-plus" class="w-10 h-10 text-[#b4a503]"></i>
+            </div>
+            <h2 class="text-3xl font-black text-gray-900 tracking-tight uppercase">Rejoignez-nous</h2>
+            <p class="mt-2 text-sm text-gray-500 font-medium">Créez votre portfolio de développeur en quelques clics.</p>
+        </div>
+
+        <div class="flex items-center justify-center space-x-4 border-b border-gray-200 pb-4">
+            <div id="step1-indicator" class="text-xs font-black tracking-widest uppercase pb-2 border-b-2 border-[#1a6204] text-[#1a6204]">
+                01. Identifiants
+            </div>
+            <div class="text-gray-300 text-xs font-black">/</div>
+            <div id="step2-indicator" class="text-xs font-black tracking-widest uppercase pb-2 border-b-2 border-transparent text-gray-400">
+                02. Profil Pro
+            </div>
+        </div>
+
+        <div class="text-center space-y-2 min-h-[24px]">
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="text-sm font-bold {% if message.tags == 'success' %}text-[#b4a503] animate-pulse{% else %}text-red-700{% endif %}">
+                        {{ message }}
+                        {% if message.tags == 'success' %}
+                            <br><span class="text-xs font-medium opacity-75">Redirection vers la connexion...</span>
+                        {% endif %}
+                    </p>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.errors and not messages %}
+                <div class="text-left text-xs bg-red-50 p-3 text-red-700 font-medium space-y-1">
+                    <p class="font-bold">Veuillez corriger les erreurs suivantes :</p>
+                    {% for field, errors in form.errors.items %}
+                        <p>• {{ field }} : {{ errors.0 }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <form class="mt-4 space-y-5" method="POST" id="multi-step-form">
+            {% csrf_token %}
+            
+            <div id="step-1" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Nom d'utilisateur</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                            <i data-lucide="at-sign" class="w-5 h-5"></i>
+                        </div>
+                        <input type="text" name="username" id="id_username" required 
+                            value="{{ form.username.value|default:'' }}"
+                            class="block w-full pl-11 pr-4 py-4 bg-gray-50 border-transparent rounded-none focus:bg-white focus:ring-2 focus:ring-[#1a6204] transition-all outline-none text-gray-800 font-medium" 
+                            placeholder="ex: david_dev">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Email professionnel</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                            <i data-lucide="mail" class="w-5 h-5"></i>
+                        </div>
+                        <input type="email" name="email" id="id_email" required 
+                            value="{{ form.email.value|default:'' }}"
+                            class="block w-full pl-11 pr-4 py-4 bg-gray-50 border-transparent rounded-none focus:bg-white focus:ring-2 focus:ring-[#1a6204] transition-all outline-none text-gray-800 font-medium" 
+                            placeholder="adresse@email.com">
+                    </div>
+                </div>
+
+                <!-- Mot de passe -->
+<div class="space-y-1">
+    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Mot de passe</label>
+    <div class="relative">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <input type="password" name="password1" id="id_password1" required 
+            class="block w-full pl-11 pr-12 py-4 bg-gray-50 border-transparent rounded-none focus:bg-white focus:ring-2 focus:ring-[#1a6204] transition-all outline-none text-gray-800 font-medium" 
+            placeholder="••••••••">
+        <button type="button" onclick="togglePass()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-[#b4a503]">
+            <i data-lucide="eye" id="eyeIcon" class="w-5 h-5"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Confirmation mot de passe -->
+<div class="space-y-1">
+    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Confirmer le mot de passe</label>
+    <div class="relative">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <input type="password" name="password2" id="id_password2" required 
+            class="block w-full pl-11 pr-4 py-4 bg-gray-50 border-transparent rounded-none focus:bg-white focus:ring-2 focus:ring-[#1a6204] transition-all outline-none text-gray-800 font-medium" 
+            placeholder="••••••••">
+    </div>
+</div>
+
+                <button type="button" onclick="nextStep()" class="w-full flex justify-center items-center space-x-2 py-4 px-4 rounded-none text-white bg-[#1a6204] hover:bg-green-800 font-black transition-all shadow-lg shadow-green-900/20 mt-8 uppercase tracking-wider">
+                    <span>Continuer</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="step-2" class="space-y-4 hidden">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Numéro de Téléphone</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400">
+                            <i data-lucide="phone" class="w-5 h-5"></i>
+                        </div>
+                        <input type="text" name="telephone" id="id_telephone" required
+                            value="{{ form.telephone.value|default:'' }}"
+                            class="block w-full pl-11 pr-4 py-4 bg-gray-50 border-transparent rounded-none focus:bg-white focus:ring-2 focus:ring-[#1a6204] transition-all outline-none text-gray-800 font-medium" 
+                            placeholder="ex: +225 0700000000">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Présentation (Bio)</label>
+                    <div class="relative">
+                        <textarea name="bio" id="id_bio" required rows="4"
+                            class="block w-full p-4 bg-gray-50 border-transparent rounded-none focus:bg-white focus:ring-2 focus:ring-[#1a6204] transition-all outline-none text-gray-800 font-medium resize-none" 
+                            placeholder="Développeur Full-Stack passionné par... (Au moins une phrase)">{{ form.bio.value|default:'' }}</textarea>
+                    </div>
+                    <p class="text-[10px] text-gray-400 font-medium px-1">Cette description apparaîtra en tête de votre vitrine.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mt-8">
+                    <button type="button" onclick="prevStep()" class="col-span-1 flex justify-center items-center py-4 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold transition-all rounded-none uppercase text-xs tracking-wider">
+                        Retour
+                    </button>
+                    <button type="submit" class="col-span-2 flex justify-center items-center py-4 px-4 rounded-none text-white bg-[#1a6204] hover:bg-green-800 font-black transition-all shadow-lg shadow-green-900/20 uppercase tracking-wider">
+                        Créer mon compte
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <p class="text-center text-sm text-gray-500">
+            Déjà inscrit ? 
+            <a href="{% url 'login' %}" class="font-bold text-[#b4a503] hover:underline">Se connecter</a>
+        </p>
+    </div>
+</div>
+
+<script>
+    // Éléments du DOM
+    const step1 = document.getElementById('step-1');
+    const step2 = document.getElementById('step-2');
+    const indicator1 = document.getElementById('step1-indicator');
+    const indicator2 = document.getElementById('step2-indicator');
+
+    // Validation HTML5 locale avant de passer à l'étape suivante
+    function nextStep() {
+    const username = document.getElementById('id_username');
+    const email = document.getElementById('id_email');
+    const password1 = document.getElementById('id_password1');
+    const password2 = document.getElementById('id_password2');
+
+    if (!username.checkValidity() || !email.checkValidity() || 
+        !password1.checkValidity() || !password2.checkValidity()) {
+        document.getElementById('multi-step-form').reportValidity();
+        return;
+    }
+    step1.classList.add('hidden');
+        step2.classList.remove('hidden');
+
+        // Bascule des indicateurs de progression
+        indicator1.classList.remove('border-[#1a6204]', 'text-[#1a6204]');
+        indicator1.classList.add('border-transparent', 'text-gray-400');
+        
+        indicator2.classList.remove('border-transparent', 'text-gray-400');
+        indicator2.classList.add('border-[#1a6204]', 'text-[#1a6204]');
+}
+
+    function prevStep() {
+        step2.classList.add('hidden');
+        step1.classList.remove('hidden');
+
+        indicator2.classList.remove('border-[#1a6204]', 'text-[#1a6204]');
+        indicator2.classList.add('border-transparent', 'text-gray-400');
+        
+        indicator1.classList.remove('border-transparent', 'text-gray-400');
+        indicator1.classList.add('border-[#1a6204]', 'text-[#1a6204]');
+    }
+
+    // Toggle Password Visibility
+    function togglePass() {
+        const password = document.querySelector('#id_password1');
+        const eyeIcon = document.querySelector('#eyeIcon');
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        eyeIcon.setAttribute('data-lucide', type === 'text' ? 'eye-off' : 'eye');
+        lucide.createIcons();
+    }
+
+    lucide.createIcons();
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer {{ object.name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div class="bg-white p-10 rounded-3xl shadow-xl max-w-md w-full text-center border border-red-100">
+        <div class="w-20 h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i data-lucide="alert-triangle" class="w-10 h-10"></i>
+        </div>
+        <h2 class="text-2xl font-black text-gray-900 mb-2">Êtes-vous sûr ?</h2>
+        <p class="text-gray-500 mb-8">
+            Vous êtes sur le point de supprimer définitivement le projet <span class="font-bold text-red-600">{{ object.name }}</span>. Cette action est irréversible.
+        </p>
+        
+        <form method="post" class="flex flex-col gap-3">
+            {% csrf_token %}
+            <button type="submit" class="bg-red-600 text-white py-4 rounded-2xl font-bold hover:bg-red-700 transition">
+                Oui, supprimer définitivement
+            </button>
+            <a href="{% url 'my_projects' %}" class="text-gray-500 py-2 hover:underline">Non, annuler</a>
+        </form>
+    </div>
+</div>
+<script>lucide.createIcons();</script>
+{% endblock %}

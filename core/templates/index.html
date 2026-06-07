@@ -1,0 +1,212 @@
+{% extends 'base.html' %} {% block title %} Home - Show Case {% endblock %} {% block content %}
+<section class="container mx-auto px-6 py-20 max-w-4xl">
+  <div id="why" class="mb-20">
+    <h2
+      class="text-2xl md:text-3xl font-normal mb-8 text-[var(--bg-color)] border-[var(--bg-color)]"
+    >
+      Le problème que je résous
+    </h2>
+    <p class="text-gray-600 leading-relaxed text-justify">
+      Dans l’écosystème tech local, beaucoup de
+      <span class="font-medium text-black"
+        >développeurs juniors talentueux</span
+      >
+      manquent de visibilité. Leurs projets existent, mais restent souvent
+      dispersés entre des dépôts GitHub, des démonstrations locales ou des
+      portfolios peu consultés.
+
+      <br /><br />
+
+      Du côté des recruteurs, il n’est pas toujours facile d’évaluer les
+      compétences réelles d’un candidat uniquement à travers un CV ou un
+      entretien. Certaines entreprises recrutent encore principalement par
+      réseau ou bouche-à-oreille, ce qui limite la découverte de nouveaux
+      talents.
+
+      <br /><br />
+
+      Cette plateforme a été pensée pour la
+      <span class="font-medium text-black"
+        >communauté tech ivoirienne et plus largement la zone CEDEAO</span
+      >. Elle centralise les projets réalisés par des développeurs juniors et
+      permet aux recruteurs d’accéder directement à des
+      <span class="font-medium text-black"
+        >applications réelles et déployées</span
+      >.
+
+      <br /><br />
+
+      L’objectif est simple : permettre aux recruteurs de découvrir des talents
+      à travers leurs réalisations concrètes, et offrir aux développeurs une
+      visibilité basée sur leurs compétences techniques réelles.
+    </p>
+  </div>
+
+  <div id="developers" class="mb-20">
+    <h2
+      class="text-2xl md:text-3xl font-normal mb-8 text-[var(--bg-color)] border-[var(--bg-color)]"
+    >
+      Pour les développeurs
+    </h2>
+    <p class="text-gray-600 leading-relaxed text-justify">
+      Que tu sois étudiant, autodidacte ou développeur junior à la recherche de
+      ta première opportunité, cette plateforme te permet de
+      <span class="font-medium text-black"
+        >montrer concrètement ce que tu sais faire</span
+      >.
+
+      <br /><br />
+
+      Publie tes projets, partage une démonstration de ton application et rends
+      ton travail visible auprès de la communauté et des recruteurs.
+
+      <br /><br />
+
+      Ici, ton code ne reste pas dans un dépôt :
+      <span class="font-medium text-black"
+        >tes projets deviennent ta véritable carte de visite.</span
+      >
+    </p>
+  </div>
+
+  <div id="how-it-works" class="mb-20">
+    <h2
+      class="text-2xl md:text-3xl font-normal mb-10 my-10 text-center text-[var(--bg-color)]"
+    >
+      L'Essentiel en 3 étapes
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div
+        class="bg-black/90 text-white p-8 rounded-0 text-center hover:bg-black transition-colors cursor-default"
+      >
+        <div class="text-2xl mb-4 text-white/50 font-light">01</div>
+        <h3 class="font-medium mb-2 tracking-tighter text-sm">Inscription</h3>
+        <p class="text-xs text-gray-400">
+          Crée ton profil et lie tes comptes GitHub et LinkedIn.
+        </p>
+      </div>
+
+      <div
+        class="bg-black/90 text-white p-8 rounded-0 text-center hover:bg-black transition-colors cursor-default"
+      >
+        <div class="text-2xl mb-4 text-white/50 font-light">02</div>
+        <h3 class="font-medium mb-2 tracking-tighter text-sm">Publication</h3>
+        <p class="text-xs text-gray-400">
+          Poste ton projet avec une démo vidéo et le lien du repo.
+        </p>
+      </div>
+
+      <div
+        class="bg-black/90 text-white p-8 rounded-0 text-center hover:bg-black transition-colors cursor-default border border-white/10"
+      >
+        <div class="text-2xl mb-4 text-white/50 font-light">03</div>
+        <h3 class="font-medium mb-2 tracking-tighter text-sm">Exposition</h3>
+        <p class="text-xs text-gray-400">
+          Ton travail est visible par toute la communauté et les recruteurs.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="mt-16 p-6 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800"
+  >
+    <p class="text-sm">
+      <span class="font-bold">Important :</span>
+      Les projets disponibles en
+      <strong>production</strong> sont fortement recommandés. L’objectif de la
+      plateforme est de mettre en avant des applications réelles et
+      fonctionnelles, afin de permettre aux recruteurs d’évaluer les compétences
+      des développeurs sur du concret.
+    </p>
+  </div>
+</section>
+
+<section class="container mx-auto px-6 pb-32">
+  <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-4">
+    <div>
+      <h2 class="text-4xl font-black tracking-tighter">Projets à la une</h2>
+      <p class="text-gray-500 max-w-xl my-7">
+        Découvrez des projets réalisés par des développeurs juniors de la
+        communauté. Chaque projet présenté ici correspond à une application
+        fonctionnelle ou en production.
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <span
+        class="px-4 py-2 bg-gray-100 rounded-full text-xs font-bold cursor-pointer hover:bg-gray-200"
+        >Tous</span
+      >
+      <span
+        class="px-4 py-2 text-xs font-bold text-gray-400 cursor-pointer hover:text-black"
+        >Web</span
+      >
+      <span
+        class="px-4 py-2 text-xs font-bold text-gray-400 cursor-pointer hover:text-black"
+        >Mobile</span
+      >
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    {% for p in projets %} {% if p.p_state == 'PROD' %}
+    <div class="project-card group cursor-pointer">
+      <div
+        class="relative aspect-[4/3] overflow-hidden rounded-xl bg-gray-100 border border-gray-200"
+      >
+        {% if p.cover %}
+        <img src="{{ p.cover.url }}" class="w-full h-full object-cover" />
+        {% else %}
+        <div
+          class="w-full h-full flex items-center justify-center bg-gray-50 text-gray-200"
+        >
+          <i data-lucide="image" class="w-12 h-12"></i>
+        </div>
+        {% endif %}
+
+        <div
+          class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6"
+        >
+          <div class="flex justify-between items-center text-white">
+            <span class="text-xs font-bold uppercase tracking-widest"
+              >{{ p.type_p }}</span
+            >
+            <div class="flex gap-2">
+              <a
+                href="{{ p.prod_url }}"
+                class="p-2 bg-white/20 backdrop-blur-md rounded-full hover:bg-white/40 transition"
+              >
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex justify-between items-start">
+        <div>
+          <h3
+            class="font-bold text-lg group-hover:text-[var(--bg-color)] transition-colors"
+          >
+            {{ p.name }}
+          </h3>
+          <p class="text-sm text-gray-500 font-medium">
+            Par
+            <a href="{% url 'profile_detail' p.author.username %}">
+              <span class="text-black hover:underline"
+                >{{ p.author.username }}</span>
+            </a>
+          </p>
+        </div>
+        <div class="flex items-center gap-1 text-gray-400 text-xs font-bold">
+          <i data-lucide="thumbs-up" class="w-3 h-3"></i> 
+          {{ p.stars.count|default:"0" }}
+        </div>
+      </div>
+    </div>
+    {% endif %} {% endfor %}
+  </div>
+</section>
+
+{% endblock %}
